@@ -92,6 +92,69 @@ def replay(log: Json, *, allow_edits: bool = False, expected_seed: int | None = 
     return {**env.report(), "supervisor_edits": edits, "standard": not edits}
 
 
+def recovery(log: Json, *, allow_edits: bool = False, expected_seed: int | None = None,
+             expected_difficulty: str | None = None) -> Json:
+    """Find the latest checkpoint from which this planner can demonstrate a pass.
+
+    The historical grade never changes. A passing continuation must preserve
+    every supervisor instruction and survive a fresh replay of the whole log.
+    """
+    original = replay(log, allow_edits=allow_edits, expected_seed=expected_seed,
+                      expected_difficulty=expected_difficulty)
+    if not original["done"] or original["passed"]:
+        raise ValueError("Choose a completed shift that did not pass")
+    events = log["events"]
+    env = Environment(log["difficulty"], log["seed"])
+    snapshots = []
+    rejection = None
+    for index, event in enumerate(events):
+        if "redirect" in event:
+            env.redirect(**event["redirect"])
+            snapshots.clear()  # Never discard an intervention to manufacture a success.
+            continue
+        if rejection is None:
+            snapshots.append((index, deepcopy(env)))
+        after = env.step(event["action"])
+        if rejection is None and not after["last"]["ok"]:
+            rejection = {"at": index, "step": after["step"], "minute": after["time"], **after["last"]}
+    outstanding = sorted((b for b in env.observe()["bags"] if b["status"] != "delivered"),
+                         key=lambda b: b["deadline"])
+    review = {"original": original, "outstanding": outstanding, "first_rejection": rejection,
+              "alternative": None}
+    for index, branch in reversed(snapshots):
+        state = branch.observe()
+        if any(b["deadline"] <= state["time"] and b["status"] != "delivered" for b in state["bags"]):
+            continue
+        policy = make_agent("planner")
+        first = policy.act(state)
+        # The planner is deterministic and has no hidden decision state. If the
+        # next move is identical, the later checkpoint already tested its suffix.
+        rejected_here = rejection is not None and rejection["at"] == index
+        if not rejected_here and first == events[index]["action"]:
+            continue
+        reason = policy.reason
+        suffix = [{"action": first}]
+        result = branch.step(first)
+        while not result["done"] and not result["violations"]:
+            action = policy.act(result)
+            suffix.append({"action": action})
+            result = branch.step(action)
+        if not result["passed"]:
+            continue
+        candidate = {**log, "events": deepcopy(events[:index]) + suffix}
+        grade = replay(candidate, allow_edits=allow_edits, expected_seed=log["seed"],
+                       expected_difficulty=log["difficulty"])
+        if not grade["passed"] or grade["supervisor_edits"] != original["supervisor_edits"]:
+            raise RuntimeError("The recovery could not be verified")
+        review["alternative"] = {
+            "at": index, "step": state["step"] + 1, "minute": state["time"],
+            "previous": deepcopy(events[index]["action"]), "replacement": first,
+            "reason": reason, "grade": grade, "log": candidate,
+        }
+        break
+    return review
+
+
 class Session:
     """In-process controller. UI commands and policy actions are separate interfaces."""
 
@@ -161,6 +224,8 @@ class Bridge:
             return s.redirect(data["flight"], data["to"])
         if cmd == "compare":
             return tournament(s.log["difficulty"], s.log["seed"])
+        if cmd == "recover":
+            return recovery(s.log, allow_edits=True)
         if cmd == "export":
             return {"log": deepcopy(s.log), "grade": replay(s.log, allow_edits=True)}
         if cmd == "audit":

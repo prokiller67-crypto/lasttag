@@ -8,7 +8,7 @@ from pathlib import Path
 
 from .agents import POLICIES
 from .engine import BAG_COUNTS, Environment
-from .runtime import COMPARISON, Session, benchmark, replay, tournament
+from .runtime import COMPARISON, Session, benchmark, recovery, replay, tournament
 
 
 def dump(data, path=None) -> None:
@@ -43,6 +43,7 @@ def main() -> int:
         ("compare", "compare five policies on the same shift"),
         ("benchmark", "measure policies on consecutive seeds and all levels"),
         ("grade", "recompute a score from an untrusted action log"),
+        ("recover", "find a verified alternative for a failed shift without editing it"),
         ("stdio", "judge an external agent using a JSON Lines stream"),
     ):
         p = commands.add_parser(cmd, help=help_text)
@@ -58,7 +59,7 @@ def main() -> int:
             p.add_argument("--agent", choices=POLICIES, default="planner")
             p.add_argument("--log", type=Path)
             p.add_argument("--trace", action="store_true")
-        elif cmd == "grade":
+        elif cmd in ("grade", "recover"):
             p.add_argument("file", type=Path)
             p.add_argument("--allow-edits", action="store_true",
                            help="replay explicitly supervised demos, outside standard grading")
@@ -73,13 +74,16 @@ def main() -> int:
                 print(f"{result['policy']:>8}   {result['delivered']}/{result['total']} bags   "
                       f"{result['score']:6.2f}/100   {result['violations']} violations   "
                       f"{'PASS' if result['passed'] else 'FAIL'}")
-        elif args.cmd == "grade":
+        elif args.cmd in ("grade", "recover"):
             if args.file.stat().st_size > 1_048_576:
                 raise ValueError("Action log exceeds 1 MiB")
-            report = replay(json.loads(args.file.read_text(encoding="utf-8")),
-                            expected_difficulty=args.difficulty, expected_seed=args.seed,
-                            allow_edits=args.allow_edits)
+            evaluate = replay if args.cmd == "grade" else recovery
+            report = evaluate(json.loads(args.file.read_text(encoding="utf-8")),
+                              expected_difficulty=args.difficulty, expected_seed=args.seed,
+                              allow_edits=args.allow_edits)
             dump(report)
+            if args.cmd == "recover":
+                return 0 if report["alternative"] else 1
             return 0 if report["passed"] and report["done"] else 1
         else:
             s = Session(args.difficulty, args.seed, args.agent)
