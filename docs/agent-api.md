@@ -2,6 +2,25 @@
 
 The minimal protocol fits inside a terminal. Run `python3 -m lasttag stdio --difficulty hard --seed 42`. Read one JSON observation from stdout, write one JSON action plus a newline to stdin, and flush. Repeat until the returned observation has `done=true`. A passing shift exits with code 0. An unsuccessful one exits with code 1. Invalid transport returns code 2. Lines are limited to 8 KiB.
 
+## Use the judge in a separate process
+
+Run `python3 -m scripts.referee --seed 7301 --output my-shifts` to play the three track controls on every difficulty. Omit `--seed` for a fresh challenge. Each episode starts a new standard-input judge, forwards one observation at a time to a policy and compares the final report against a second replay. The exit code is zero only when all nine outcomes match the control expectations. To check an individual log, run `python3 -m lasttag grade my-shifts/hard-planner.json --seed 7301 --difficulty hard`.
+
+Pass a trusted object with an `act(observation)` method to run your own policy through the same wire protocol. For example, this policy ends its shift immediately.
+
+```python
+from scripts.referee import evaluate
+
+class Stop:
+    def act(self, observation):
+        return {"op": "finish"}
+
+grade, log = evaluate(Stop(), "medium", 7301)
+assert grade["end"] == "stopped" and not grade["passed"]
+```
+
+## Run the simulator in process
+
 For a Python policy you trust, the following in-process equivalent needs no extra packages.
 
 ```python

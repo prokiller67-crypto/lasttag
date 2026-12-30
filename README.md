@@ -1,6 +1,6 @@
 # LastTag
 
-[Run the simulator](https://prokiller67-crypto.github.io/lasttag/) · [Compare five agents](https://prokiller67-crypto.github.io/lasttag/#compare) · [Inspect the Future AGI evidence](https://prokiller67-crypto.github.io/lasttag/#evidence)
+[Run the simulator](https://prokiller67-crypto.github.io/lasttag/) · [Watch the 2:08 demo](https://drive.google.com/file/d/15zv4Dm6qVX51fdroAf4-QOg4oxidMlDV/view) · [View seven slides](https://docs.google.com/presentation/d/1bF8YSzeqk3JESLkQrr57-DvuA2uuHF2ATlnaJi1V8Rc/edit) · [Inspect Future AGI evidence](https://prokiller67-crypto.github.io/lasttag/#evidence)
 
 **The bag says A2. The flight just moved to B3. Can an agent save the connection?**
 
@@ -14,7 +14,7 @@ Built by **WANNALARP** for [Future AGI Hacks](https://spaces.geekroom.co.in/hack
 
 1. Open [Hard shift 42](https://prokiller67-crypto.github.io/lasttag/?level=hard&seed=42&agent=planner). Click **Step** three times. The tug arrives at A2 after a gate change. Check the dashed route to B3.
 2. Press **Run agent**, then **Receipts**. Flight NX133 has a revision 2 handoff at 14:12, two minutes before cutoff.
-3. Open **Compare agents**. Old tag gets all five bags there but earns 85 and fails for one unsafe attempt. Idle and False claim both score zero.
+3. Open [Compare agents](https://prokiller67-crypto.github.io/lasttag/#compare). Old tag gets all five bags there but earns 85 and fails for one unsafe attempt. Idle and False claim both score zero.
 4. Try **Change gate** on a new shift, or pick a point in the action log and **Take over here**. Change the seed to generate a different problem. **Export** and **Verify log** let you inspect the judge's work.
 
 ## Try a shift
@@ -24,6 +24,14 @@ Python 3.12 or later, standard library only. No model account, keys, or airport 
 ```bash
 git clone https://github.com/prokiller67-crypto/lasttag.git
 cd lasttag
+python3 -m scripts.referee
+```
+
+**Track 05 test.** The [referee](scripts/referee.py) picks a fresh seed and runs three controls on each difficulty. Each policy talks to a separate Python judge over JSON Lines. A second run replays the actions and checks every outcome. The planner should pass, Idle should time out, and False claim should forfeit. Use `--seed 7301 --output my-shifts` to save all nine logs in a new directory. [Connect your own agent](docs/agent-api.md).
+
+To inspect a particular episode and reproduce its grade, run these commands from the same folder.
+
+```bash
 python3 -m lasttag compare --difficulty hard --seed 42
 python3 -m lasttag run --agent planner --trace --log shift.json
 python3 -m lasttag grade shift.json --difficulty hard --seed 42

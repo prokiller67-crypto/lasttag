@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import json
 from copy import deepcopy
-from statistics import mean
 
 from .agents import POLICIES, make_agent
 from .engine import BAG_COUNTS, GATES, MAX_SEED, MAX_STEPS, Environment, Json
@@ -35,14 +34,26 @@ def benchmark(start: int, count: int, policies=COMPARISON) -> Json:
     cells = []
     for difficulty in BAG_COUNTS:
         for policy in policies:
-            runs = [run_episode(policy, difficulty, seed) for seed in range(start, start + count)]
-            missed = [r["seed"] for r in runs if not r["passed"]]
+            # A long sweep only needs counters and up to five reproducible failures.
+            # Scores are specified in hundredths, so sum fixed-point values exactly.
+            passes = violations = delivered = bags = score_cents = 0
+            missed = []
+            for seed in range(start, start + count):
+                result = run_episode(policy, difficulty, seed)
+                if result["passed"]:
+                    passes += 1
+                elif len(missed) < 5:
+                    missed.append(seed)
+                score_cents += round(result["score"] * 100)
+                violations += result["violations"]
+                delivered += result["delivered"]
+                bags += result["total"]
+            average = round(score_cents / (100 * count), 4)
             cells.append({
                 "difficulty": difficulty, "agent": policy, "episodes": count,
-                "passes": count - len(missed), "mean_score": round(mean(r["score"] for r in runs), 4),
-                "violations": sum(r["violations"] for r in runs),
-                "delivered": sum(r["delivered"] for r in runs), "bags": sum(r["total"] for r in runs),
-                "failure_examples": missed[:5],
+                "passes": passes, "mean_score": int(average) if average.is_integer() else average,
+                "violations": violations, "delivered": delivered, "bags": bags,
+                "failure_examples": missed,
             })
     return {"first_seed": start, "last_seed": start + count - 1, "cells": cells}
 
