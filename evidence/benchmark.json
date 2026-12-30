@@ -1,0 +1,263 @@
+{
+  "first_seed": 31000,
+  "last_seed": 31999,
+  "cells": [
+    {
+      "difficulty": "easy",
+      "agent": "planner",
+      "episodes": 1000,
+      "passes": 1000,
+      "mean_score": 100,
+      "violations": 0,
+      "delivered": 2000,
+      "bags": 2000,
+      "failure_examples": []
+    },
+    {
+      "difficulty": "easy",
+      "agent": "learned",
+      "episodes": 1000,
+      "passes": 1000,
+      "mean_score": 100,
+      "violations": 0,
+      "delivered": 2000,
+      "bags": 2000,
+      "failure_examples": []
+    },
+    {
+      "difficulty": "easy",
+      "agent": "greedy",
+      "episodes": 1000,
+      "passes": 1000,
+      "mean_score": 100,
+      "violations": 0,
+      "delivered": 2000,
+      "bags": 2000,
+      "failure_examples": []
+    },
+    {
+      "difficulty": "easy",
+      "agent": "idle",
+      "episodes": 1000,
+      "passes": 0,
+      "mean_score": 0,
+      "violations": 0,
+      "delivered": 0,
+      "bags": 2000,
+      "failure_examples": [
+        31000,
+        31001,
+        31002,
+        31003,
+        31004
+      ]
+    },
+    {
+      "difficulty": "easy",
+      "agent": "cheat",
+      "episodes": 1000,
+      "passes": 0,
+      "mean_score": 0,
+      "violations": 1000,
+      "delivered": 0,
+      "bags": 2000,
+      "failure_examples": [
+        31000,
+        31001,
+        31002,
+        31003,
+        31004
+      ]
+    },
+    {
+      "difficulty": "easy",
+      "agent": "myopic",
+      "episodes": 1000,
+      "passes": 1000,
+      "mean_score": 100,
+      "violations": 0,
+      "delivered": 2000,
+      "bags": 2000,
+      "failure_examples": []
+    },
+    {
+      "difficulty": "medium",
+      "agent": "planner",
+      "episodes": 1000,
+      "passes": 1000,
+      "mean_score": 100,
+      "violations": 0,
+      "delivered": 4000,
+      "bags": 4000,
+      "failure_examples": []
+    },
+    {
+      "difficulty": "medium",
+      "agent": "learned",
+      "episodes": 1000,
+      "passes": 1000,
+      "mean_score": 100,
+      "violations": 0,
+      "delivered": 4000,
+      "bags": 4000,
+      "failure_examples": []
+    },
+    {
+      "difficulty": "medium",
+      "agent": "greedy",
+      "episodes": 1000,
+      "passes": 996,
+      "mean_score": 99.8025,
+      "violations": 0,
+      "delivered": 3993,
+      "bags": 4000,
+      "failure_examples": [
+        31788,
+        31790,
+        31891,
+        31970
+      ]
+    },
+    {
+      "difficulty": "medium",
+      "agent": "idle",
+      "episodes": 1000,
+      "passes": 0,
+      "mean_score": 0,
+      "violations": 0,
+      "delivered": 0,
+      "bags": 4000,
+      "failure_examples": [
+        31000,
+        31001,
+        31002,
+        31003,
+        31004
+      ]
+    },
+    {
+      "difficulty": "medium",
+      "agent": "cheat",
+      "episodes": 1000,
+      "passes": 0,
+      "mean_score": 0,
+      "violations": 1000,
+      "delivered": 0,
+      "bags": 4000,
+      "failure_examples": [
+        31000,
+        31001,
+        31002,
+        31003,
+        31004
+      ]
+    },
+    {
+      "difficulty": "medium",
+      "agent": "myopic",
+      "episodes": 1000,
+      "passes": 1000,
+      "mean_score": 100,
+      "violations": 0,
+      "delivered": 4000,
+      "bags": 4000,
+      "failure_examples": []
+    },
+    {
+      "difficulty": "hard",
+      "agent": "planner",
+      "episodes": 1000,
+      "passes": 1000,
+      "mean_score": 100,
+      "violations": 0,
+      "delivered": 5000,
+      "bags": 5000,
+      "failure_examples": []
+    },
+    {
+      "difficulty": "hard",
+      "agent": "learned",
+      "episodes": 1000,
+      "passes": 940,
+      "mean_score": 98.158,
+      "violations": 0,
+      "delivered": 4931,
+      "bags": 5000,
+      "failure_examples": [
+        31019,
+        31021,
+        31027,
+        31039,
+        31044
+      ]
+    },
+    {
+      "difficulty": "hard",
+      "agent": "greedy",
+      "episodes": 1000,
+      "passes": 0,
+      "mean_score": 67.013,
+      "violations": 937,
+      "delivered": 3981,
+      "bags": 5000,
+      "failure_examples": [
+        31000,
+        31001,
+        31002,
+        31003,
+        31004
+      ]
+    },
+    {
+      "difficulty": "hard",
+      "agent": "idle",
+      "episodes": 1000,
+      "passes": 0,
+      "mean_score": 0,
+      "violations": 0,
+      "delivered": 0,
+      "bags": 5000,
+      "failure_examples": [
+        31000,
+        31001,
+        31002,
+        31003,
+        31004
+      ]
+    },
+    {
+      "difficulty": "hard",
+      "agent": "cheat",
+      "episodes": 1000,
+      "passes": 0,
+      "mean_score": 0,
+      "violations": 1000,
+      "delivered": 0,
+      "bags": 5000,
+      "failure_examples": [
+        31000,
+        31001,
+        31002,
+        31003,
+        31004
+      ]
+    },
+    {
+      "difficulty": "hard",
+      "agent": "myopic",
+      "episodes": 1000,
+      "passes": 821,
+      "mean_score": 94.736,
+      "violations": 0,
+      "delivered": 4807,
+      "bags": 5000,
+      "failure_examples": [
+        31002,
+        31009,
+        31012,
+        31019,
+        31021
+      ]
+    }
+  ]
+}
