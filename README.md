@@ -2,6 +2,8 @@
 
 [Run the simulator](https://prokiller67-crypto.github.io/lasttag/) · [Watch the 2:08 demo](https://drive.google.com/file/d/15zv4Dm6qVX51fdroAf4-QOg4oxidMlDV/view) · [View seven slides](https://docs.google.com/presentation/d/1bF8YSzeqk3JESLkQrr57-DvuA2uuHF2ATlnaJi1V8Rc/edit) · [Inspect Future AGI evidence](https://prokiller67-crypto.github.io/lasttag/#evidence)
 
+[Download the single-file simulator](https://github.com/prokiller67-crypto/lasttag/releases/download/v1.1.0/LastTag.html) and open it in desktop Chrome to run the full demo offline.
+
 **The bag says A2. The flight just moved to B3. Can an agent save the connection?**
 
 LastTag is a reinforcement learning environment for airport baggage transfers. A two-slot tug must collect bags, cross a simulated apron and hand each bag to its current flight before loading closes. A paper label can go stale mid-trip. Only the world's scanners can issue receipts.
@@ -89,7 +91,20 @@ Open [localhost:8321](http://127.0.0.1:8321). For an independent browser check, 
 
 The [Pages workflow](.github/workflows/pages.yml) tests pull requests. To publish, dispatch the workflow manually from main. It runs both the Python and browser checks before deploying the static artifact.
 
-For an offline presentation, [download the portable build](https://github.com/prokiller67-crypto/lasttag/releases/download/v1.0.0/LastTag-offline.zip), extract it and follow `START-HERE.txt`. It includes the static app and standard-library judge. To package a fresh copy locally, run `python3 -m scripts.package_demo .runs/LastTag-offline.zip` after installing the web dependencies.
+## Present offline
+
+- **Just the browser.** [LastTag.html](https://github.com/prokiller67-crypto/lasttag/releases/download/v1.1.0/LastTag.html) includes Python, the policies, map, fonts and evidence. Save the file and open it in current desktop Chrome. No installation, server or network connection is required. Sharing a scenario copies a link to the hosted simulator.
+- **Browser and command line.** [LastTag-offline.zip](https://github.com/prokiller67-crypto/lasttag/releases/download/v1.1.0/LastTag-offline.zip) includes the prebuilt site, judge and three-control test. Extract the archive and follow `START-HERE.txt`. This option requires Python 3.12+.
+
+To recreate both downloads after installing the web dependencies and Chromium, run
+
+```bash
+python3 -m scripts.package_portable .runs/LastTag.html
+LASTTAG_URL="file://$PWD/.runs/LastTag.html" npm run test:web
+python3 -m scripts.package_demo .runs/LastTag-offline.zip
+```
+
+For local HTML, the test turns networking off and fails on any HTTP request.
 
 ## Future AGI integration
 

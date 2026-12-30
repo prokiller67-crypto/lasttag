@@ -40,7 +40,21 @@ try {
   });
   page.setDefaultTimeout(30000);
   const errors = [];
-  page.on("pageerror", (e) => errors.push(String(e)));
+  const portable = base.startsWith("file:");
+  if (portable) {
+    await page.context().setOffline(true);
+    page.context().on("request", (request) => {
+      if (/^https?:/.test(request.url()))
+        errors.push("Unbundled asset " + request.url());
+    });
+    page.on("console", (msg) => {
+      if (msg.type() === "error") console.error(msg.text().slice(0, 600));
+    });
+  }
+  page.on("pageerror", (e) => {
+    if (portable) console.error(e.stack?.slice(0, 600));
+    errors.push(String(e));
+  });
   page.on("response", (r) => {
     if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`);
   });
@@ -63,7 +77,12 @@ try {
     await page.goto(new URL(params, base).href, {
       waitUntil: "domcontentloaded",
     });
-    await page.locator("#play:enabled").waitFor({ timeout: 90000 });
+    await page
+      .locator("#play:enabled, #failure:not([hidden])")
+      .first()
+      .waitFor({ timeout: 90000 });
+    if (await page.locator("#failure").isVisible())
+      throw Error(await value("#failure"));
     await page.evaluate(() => document.fonts.ready);
     await at("#status", "Ready");
   }
@@ -151,13 +170,11 @@ try {
   await at("#modal", "Replay verified");
   await click("#close");
   const tampered = { ...log, score: 100 };
-  await page
-    .locator("#audit-file")
-    .setInputFiles({
-      name: "fake.json",
-      mimeType: "application/json",
-      buffer: Buffer.from(JSON.stringify(tampered)),
-    });
+  await page.locator("#audit-file").setInputFiles({
+    name: "fake.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(tampered)),
+  });
   await at("#modal", "Log rejected");
   await click("#close");
   await click(".log-row[data-jump='3']");

@@ -25,8 +25,9 @@ Choose Hard, seed 42, and click Step three times. Follow NX133 to its new gate.
 Click Run agent, then Receipts. Compare agents to check why Old tag failed.
 Use Future AGI to inspect local evaluation and tracing records.
 
-To run the same simulation in Terminal:
+To test the three track controls or inspect one shift, run
 
+    python3 -m scripts.referee
     python3 -m lasttag compare --difficulty hard --seed 42
     python3 -m lasttag run --trace --log shift.json
     python3 -m lasttag grade shift.json --seed 42 --difficulty hard
@@ -35,6 +36,7 @@ For optional training, SDK integration and full source, visit
 https://github.com/prokiller67-crypto/lasttag
 Attribution and upstream licenses are in site/credits.html.
 """}
+    members["scripts/referee.py"] = (ROOT / "scripts" / "referee.py").read_bytes()
     for path in sorted(DIST.rglob("*")):
         if path.is_file() and not path.name.startswith("."):
             members[f"site/{path.relative_to(DIST).as_posix()}"] = path.read_bytes()

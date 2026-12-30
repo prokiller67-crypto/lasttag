@@ -68,7 +68,7 @@ function ask(cmd, params = {}) {
     worker.postMessage({ id, request: { cmd, ...params } });
   });
 }
-worker.onerror = () => bootFailed("Worker error");
+worker.onerror = (event) => bootFailed(event.message || "Worker error");
 worker.onmessage = ({ data }) => {
   if (data.failure) {
     bootFailed(data.failure);

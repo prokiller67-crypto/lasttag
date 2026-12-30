@@ -31,6 +31,10 @@ jobs:
         run: |
           npx playwright install --with-deps --only-shell chromium
           npm run test:web
+      - name: Check the one-file demo with networking disabled
+        run: |
+          python -m scripts.package_portable .runs/LastTag.html
+          LASTTAG_URL="file://$PWD/.runs/LastTag.html" npm run test:web
       - name: Package the tested build
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
