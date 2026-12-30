@@ -54,6 +54,20 @@ Reproduce the [benchmark](evidence/benchmark.json) with `python3 -m lasttag benc
 
 See the [action contract and replay format](docs/agent-api.md). Use `python3 -m lasttag stdio --difficulty hard --seed 7301` to control a fresh judge over JSON Lines.
 
+## Future AGI integration
+
+The [LastTag world](lasttag/alk_world.py) registers with **Agent Learning Kit**. Its simulation runner connects the environment to five policies. Local ALK evaluations check delivery coverage, report shape, receipt integrity, attempted handoffs and unsupported claims. **traceAI** records one span per decision and tool call. See the [full JSON export](evidence/future-agi.json) and [reproduction guide](docs/future-agi.md).
+
+On hard shift 2, ALK found that the first planner left BG5121 behind. It planned around B4 even though the board was about to update. Keeping that urgent bag on the tug allowed the next decision to use B1. Verified coverage rose from 4/5 to 5/5. This regression case is separate from the 180-episode ALK suite.
+
+```bash
+python3.12 -m venv .venv-alk
+source .venv-alk/bin/activate
+python -m pip install -r requirements-eval.txt
+python -m lasttag.futureagi --output local-evidence.json
+python -m unittest discover -s tests
+```
+
 ## Scope and attribution
 
 This is a fictional two-road transfer yard with explicit, simplified rules. It models handoff at a stand, not aircraft loading, passenger tracking, real vehicle operation or airline compliance. Human supervisors can change a stand, including making a shift impossible. No real passenger information or airline systems are used.
