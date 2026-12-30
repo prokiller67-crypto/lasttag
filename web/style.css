@@ -1326,6 +1326,60 @@ dd {
   font-size: 13px;
   color: var(--green);
 }
+.recovery-finding {
+  border-left: 3px solid var(--red);
+  padding: 0 0 0 13px;
+}
+.recovery-finding > b {
+  color: var(--red);
+}
+.recovery-title,
+.recovery-result {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 19px;
+}
+.recovery-title {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.recovery-title span,
+.recovery-result {
+  font-size: 14px;
+  font-weight: 680;
+  color: var(--green);
+}
+.recovery-result svg {
+  flex: none;
+}
+.recovery-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 9px;
+  margin: 10px 0 13px;
+}
+.recovery-actions div {
+  padding: 12px 14px;
+  background: var(--bg);
+  border-radius: 9px;
+}
+.recovery-actions div + div {
+  background: var(--tint);
+  color: var(--blue2);
+}
+.recovery-actions small {
+  display: block;
+  color: var(--muted);
+  margin-bottom: 3px;
+  font-size: 13px;
+}
+.recovery-buttons {
+  flex-wrap: wrap;
+}
+.recovery-buttons button {
+  flex: 1;
+}
 #modal-body > .empty {
   padding: 14px 0 0;
 }
@@ -2127,6 +2181,26 @@ dd {
   }
   #modal-body {
     padding: 16px 18px 22px;
+  }
+  #modal-body:has(.recovery-finding) {
+    font-size: 14px;
+    line-height: 1.36;
+    padding: 14px 16px 17px;
+  }
+  .recovery-result,
+  .recovery-title,
+  .recovery-buttons,
+  #modal-body .recovery-result + .fine {
+    margin-top: 13px;
+  }
+  .recovery-actions {
+    gap: 6px;
+  }
+  .recovery-actions div {
+    padding: 9px 12px;
+  }
+  .recovery-buttons button {
+    font-size: 13px;
   }
 }
 @media (max-width: 390px) {

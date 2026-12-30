@@ -2,7 +2,7 @@
 
 [Run the simulator](https://prokiller67-crypto.github.io/lasttag/) · [Watch the 2:08 demo](https://drive.google.com/file/d/15zv4Dm6qVX51fdroAf4-QOg4oxidMlDV/view) · [View seven slides](https://docs.google.com/presentation/d/1bF8YSzeqk3JESLkQrr57-DvuA2uuHF2ATlnaJi1V8Rc/edit) · [Inspect Future AGI evidence](https://prokiller67-crypto.github.io/lasttag/#evidence)
 
-[Download the single-file simulator](https://github.com/prokiller67-crypto/lasttag/releases/download/v1.1.0/LastTag.html) and open it in desktop Chrome to run the full demo offline.
+[Download the single-file simulator](https://github.com/prokiller67-crypto/lasttag/releases/download/v1.2.0/LastTag.html) and open it in desktop Chrome to run the full demo offline.
 
 **The bag says A2. The flight just moved to B3. Can an agent save the connection?**
 
@@ -17,7 +17,8 @@ Built by **WANNALARP** for [Future AGI Hacks](https://spaces.geekroom.co.in/hack
 1. Open [Hard shift 42](https://prokiller67-crypto.github.io/lasttag/?level=hard&seed=42&agent=planner). Click **Step** three times. The tug arrives at A2 after a gate change. Check the dashed route to B3.
 2. Press **Run agent**, then **Receipts**. Flight NX133 has a revision 2 handoff at 14:12, two minutes before cutoff.
 3. Open [Compare agents](https://prokiller67-crypto.github.io/lasttag/#compare). Old tag gets all five bags there but earns 85 and fails for one unsafe attempt. Idle and False claim both score zero.
-4. Try **Change gate** on a new shift, or pick a point in the action log and **Take over here**. Change the seed to generate a different problem. **Export** and **Verify log** let you inspect the judge's work.
+4. Click **Watch** for Old tag and then **Review failure**. Compare its step 4 with a passing continuation. Download the alternative or inspect the checkpoint on the map. The original score stays at 85.
+5. Change the seed and try **Change gate** or **Take over here**. Use **Export** and **Verify log** to inspect the judge's work.
 
 ## Try a shift
 
@@ -37,6 +38,8 @@ To inspect a particular episode and reproduce its grade, run these commands from
 python3 -m lasttag compare --difficulty hard --seed 42
 python3 -m lasttag run --agent planner --trace --log shift.json
 python3 -m lasttag grade shift.json --difficulty hard --seed 42
+python3 -m lasttag run --agent greedy --log failed.json
+python3 -m lasttag recover failed.json --difficulty hard --seed 42
 python3 -m unittest discover -s tests
 ```
 
@@ -50,7 +53,20 @@ Try your own seed between 0 and 2,147,483,647. A run fixes a manifest and a priv
 
 ## Why build a simulator?
 
-[SITA's 2026 report](https://www.sita.aero/resources/surveys-reports/sita-baggage-it-insights/) attributes 39% of 2025 baggage mishandling to transfers. [IATA](https://www.iata.org/en/programs/ops-infra/baggage/baggage-tracking/) identifies transfer and loading as separate tracking points. Dispatch software can sound convincing even when a connection is missed. LastTag gives developers a small world where they can replay that mistake, inspect the relevant custody records and test a correction before connecting to operational systems.
+[SITA's 2026 report](https://www.sita.aero/resources/surveys-reports/sita-baggage-it-insights/) attributes 39% of 2025 baggage mishandling to transfers and estimates a global average cost of $260 per mishandled bag. [IATA](https://www.iata.org/en/programs/ops-infra/baggage/baggage-tracking/) identifies transfer and loading as separate tracking points.
+
+Consider a regional ground handler testing a dispatch update before an airport trial. Did it save a connection by rerouting a tug, or did it count a bag at the wrong gate? LastTag lets a dispatcher test that question on repeatable shifts. The agent chooses pickups and routes. A person controls gate overrides, reviews exceptions and decides whether to change the policy. All actions stay in the simulator. We have no measured savings from live airport operations.
+
+### Find the last decision the planner can fix
+
+Open [a missed connection](https://prokiller67-crypto.github.io/lasttag/?level=hard&agent=learned&seed=31019) and select **Run agent** followed by **Review failure**. LastTag searches the original checkpoints from newest to oldest, tests replacement actions and replays the full proposed log. On this shift the trained policy leaves BG1657 at the hub. The planner picks it up on step 2 and verifies all five handoffs. Supervisor instructions stay in place. When the planner finds no passing continuation, the app says so.
+
+<details>
+<summary>See the scanner rejection and verified alternative on shift 42</summary>
+
+![The A2 handoff failed at 14:08. Driving to B3 from 14:07 produced five verified receipts and no violations.](docs/images/recovery.png)
+
+</details>
 
 ## How claims are checked
 
@@ -95,8 +111,8 @@ The [Pages workflow](.github/workflows/pages.yml) tests pull requests. To publis
 
 ## Present offline
 
-- **Just the browser.** [LastTag.html](https://github.com/prokiller67-crypto/lasttag/releases/download/v1.1.0/LastTag.html) includes Python, the policies, map, fonts and evidence. Save the file and open it in current desktop Chrome. No installation, server or network connection is required. Sharing a scenario copies a link to the hosted simulator.
-- **Browser and command line.** [LastTag-offline.zip](https://github.com/prokiller67-crypto/lasttag/releases/download/v1.1.0/LastTag-offline.zip) includes the prebuilt site, judge and three-control test. Extract the archive and follow `START-HERE.txt`. This option requires Python 3.12+.
+- **Just the browser.** [LastTag.html](https://github.com/prokiller67-crypto/lasttag/releases/download/v1.2.0/LastTag.html) includes Python, the policies, map, fonts and evidence. Save the file and open it in current desktop Chrome. No installation, server or network connection is required. Sharing a scenario copies a link to the hosted simulator.
+- **Browser and command line.** [LastTag-offline.zip](https://github.com/prokiller67-crypto/lasttag/releases/download/v1.2.0/LastTag-offline.zip) includes the prebuilt site, judge and three-control test. Extract the archive and follow `START-HERE.txt`. This option requires Python 3.12+.
 
 To recreate both downloads after installing the web dependencies and Chromium, run
 

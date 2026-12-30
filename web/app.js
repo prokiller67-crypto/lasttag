@@ -391,7 +391,9 @@ function decision(s, before) {
         ? "All connections made"
         : s.end === "forged_claim"
           ? "False claim rejected"
-          : "Shift missed the cut"
+          : s.delivered === s.total
+            ? "All bags delivered, but a rule was broken"
+            : "Shift incomplete"
       : got
         ? `${change.flight} moved from ${change.from} to ${change.to}`
         : violation
@@ -404,7 +406,7 @@ function decision(s, before) {
     : s.done
       ? s.end === "forged_claim"
         ? "The world rejected invented results. Only scanner receipts earn points."
-        : `${s.delivered} of ${s.total} verified by ${clock(s.time)}. ${s.violations ? `${s.violations} rejected action${s.violations > 1 ? "s" : ""}.` : s.passed ? "Every scanner matched the live board." : "Some bags did not reach a scanner before cutoff."}`
+        : `${s.delivered} of ${s.total} verified by ${clock(s.time)}. ${s.violations ? `${s.violations} rejected action${s.violations > 1 ? "s" : ""}.` : s.passed ? "Every scanner matched the live board." : "Some bags still lack a gate receipt."}`
       : got
         ? `Board revision ${change.revision} is live. ${s.policy === "manual" ? "Planner suggestion" : "Next"} · ${actionName(s.next)}.`
         : violation
@@ -440,11 +442,14 @@ function decision(s, before) {
     <p>${detail}</p></div>${
       review
         ? `<button id="fork" class="outline">${icon("fork", 16)}Take over here</button>`
-        : s.done
-          ? `<a class="outline" href="#compare">Compare ${icon("right", 15)}</a>`
-          : ""
+        : s.done && !s.passed
+          ? `<button class="outline" id="recover">${icon("fork", 16)}Review failure</button>`
+          : s.done
+            ? `<a class="outline" href="#compare">Compare ${icon("right", 15)}</a>`
+            : ""
     }`;
   if ($("fork")) $("fork").onclick = () => fork(index);
+  if ($("recover")) $("recover").onclick = reviewFailure;
   const alert = $("change-banner");
   alert.hidden = !got;
   alert.style.setProperty(
@@ -533,6 +538,7 @@ function guide() {
       <li><b>Run an agent or drive.</b> Planner searches routes. Trained learned its weights from rewards. Old tag follows a printed gate until rejected. Manual lets you pick each action.</li>
       <li><b>Stress the plan.</b> Change gate pauses the shift so you can move a flight. Try a new route from any point in the log. Supervisor edits make this a practice run.</li>
       <li><b>Check the evidence.</b> Receipts show both custody scans. Export the log and replay the same seed with Verify log or the command-line judge.</li>
+      <li><b>Review a failure.</b> LastTag tests later checkpoints first. Inspect the first different action in a passing alternative, or download that log separately.</li>
     </ol>
     <h3>What earns a pass?</h3><p>All bags on time and zero violations earn 100. Partial credit is 90 times the delivered fraction, minus five per violation, with a floor of zero. A fabricated outcome forfeits the entire score.</p>
     <p>One scan or handoff takes one simulated minute. Each column or road change takes two. From the hub, column 1 takes three minutes. Add two for each extra column.</p>
@@ -644,6 +650,66 @@ async function fork(at) {
     $("play").focus();
   } catch (e) {
     message(e.message);
+  } finally {
+    busy = false;
+    syncControls();
+  }
+}
+async function reviewFailure() {
+  if (!ready || busy || !state.done || state.passed) return;
+  busy = true;
+  syncControls();
+  dialog("Review failure", "<p>Checking routes from the end of this run…</p>");
+  try {
+    const {
+      original,
+      first_rejection: rejection,
+      outstanding,
+      alternative: alt,
+    } = await ask("recover");
+    if (!$("modal").open) return;
+    const missed = outstanding[0];
+    const summary = rejection
+      ? `<b>Rejected at ${clock(rejection.minute)} · Step ${rejection.step}</b><p>${escaped(rejection.message)}</p>`
+      : `<b>${missed.id} · ${missed.flight} at ${missed.gate}</b><p>${missed.loaded_at === null ? "No pickup scan." : `Picked up at ${clock(missed.loaded_at)}.`} No gate receipt. Loading cutoff ${clock(missed.deadline)}.</p>`;
+    const practice = !original.standard
+      ? "<p class='fine'>Practice shift. The supervisor’s gate changes stay in place.</p>"
+      : "";
+    const change = alt
+      ? `
+      <div class="recovery-title"><b>Step ${alt.step} · ${clock(alt.minute)}</b><span>${original.score} → ${alt.grade.score} points</span></div>
+      <div class="recovery-actions">
+        <div><small>Original action</small><b>${escaped(actionName(alt.previous))}</b></div>
+        <div><small>Planner alternative</small><b>${escaped(actionName(alt.replacement))}</b></div>
+      </div>
+      <p>${escaped(alt.reason)}</p>
+      <div class="recovery-result">${icon("check", 18)}<span>Replay verified · ${alt.grade.delivered}/${alt.grade.total} by ${clock(alt.grade.time)} · 0 violations</span></div>
+      <p class="fine">This is the latest fix the planner verified. Your original score stays unchanged.</p>
+      ${practice}
+      <div class="form-submit recovery-buttons">
+        <button class="outline" id="save-alternative">${icon("download", 16)}Export alternative</button>
+        <button class="primary" id="see-checkpoint">Review on map ${icon("right", 16)}</button>
+      </div>`
+      : `<h3>No passing alternative found</h3><p>The planner could not complete a clean shift from the available checkpoints. A supervisor can try a different dispatch or gate assignment.</p>${practice}`;
+    dialog(
+      "Review failure",
+      `<div class="recovery-finding">${summary}</div>${change}`,
+    );
+    if (alt) {
+      $("save-alternative").onclick = () =>
+        saveJson(
+          alt.log,
+          `lasttag-${config.difficulty}-${config.seed}-alternative.json`,
+        );
+      $("see-checkpoint").onclick = () => {
+        close();
+        goTo(alt.at);
+        $("fork")?.focus({ preventScroll: true });
+      };
+    }
+  } catch (error) {
+    if ($("modal").open)
+      dialog("Review unavailable", `<p>${escaped(error.message)}</p>`);
   } finally {
     busy = false;
     syncControls();

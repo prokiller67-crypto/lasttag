@@ -31,6 +31,8 @@ To test the three track controls or inspect one shift, run
     python3 -m lasttag compare --difficulty hard --seed 42
     python3 -m lasttag run --trace --log shift.json
     python3 -m lasttag grade shift.json --seed 42 --difficulty hard
+    python3 -m lasttag run --agent greedy --log failed.json
+    python3 -m lasttag recover failed.json --seed 42 --difficulty hard
 
 For optional training, SDK integration and full source, visit
 https://github.com/prokiller67-crypto/lasttag

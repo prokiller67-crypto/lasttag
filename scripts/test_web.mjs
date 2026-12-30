@@ -201,6 +201,38 @@ try {
   await click("#play");
   await at("#decision", "False claim rejected");
   assert.equal(await value("#score"), "0 / 100");
+  await click("#recover");
+  await at(".recovery-actions", "Claim 100 points");
+  await at(".recovery-result", "Replay verified");
+  await click("#close");
+  await select("#policy", "greedy");
+  await at("#status", "Ready");
+  await click("#play");
+  await at("#status", "Shift failed");
+  await at("#score", "85 / 100");
+  await click("#recover");
+  await at(".recovery-title", "Step 4 · 14:07");
+  await at(".recovery-actions", "Hand off BG3286 at A2");
+  await at(".recovery-actions", "Drive to B3");
+  await at(".recovery-result", "5/5 by 14:53");
+  await snap("recovery", "#modal");
+  const alternative = page.waitForEvent("download");
+  await click("#save-alternative");
+  const recovered = "test-results/recovered.json";
+  await (await alternative).saveAs(recovered);
+  assert.equal(
+    JSON.parse(await readFile(recovered, "utf-8")).events[3].action.to,
+    "B3",
+  );
+  await click("#see-checkpoint");
+  await at("#decision", "Reviewing step 3");
+  await at("#clock", "14:07");
+  await click("#play");
+  await at("#status", "Shift failed");
+  await at("#score", "85 / 100");
+  await page.locator("#audit-file").setInputFiles(recovered);
+  await at("#modal", "Replay verified");
+  await click("#close");
   await select("#policy", "planner");
   await click("[data-tab=compare]");
   await at("#compare", "Held-out benchmark");
@@ -226,6 +258,19 @@ try {
   await click(".repairs [data-launch=myopic]");
   await at("#status", "Shift failed");
   await at("#delivered", "4 / 5");
+  await click("#recover");
+  await at(".recovery-finding", "BG5121");
+  await at(".recovery-actions", "Scan BG5121");
+  await at(".recovery-title", "Step 2");
+  await page.setViewportSize({ width: 320, height: 720 });
+  await snap("recovery-mobile", "#modal");
+  assert.ok(
+    await page
+      .locator("#modal-body")
+      .evaluate((e) => e.scrollWidth <= e.clientWidth),
+  );
+  await click("#close");
+  await page.setViewportSize({ width: 1440, height: 960 });
   await select("#policy", "planner");
   await at("#status", "Ready");
   await click("#play");
@@ -245,7 +290,7 @@ try {
   await layout(390, 844);
   assert.deepEqual(errors, []);
   console.log(
-    "PASS • responsive layout, real worker, 18 actions, receipts, replay, tamper rejection, takeover, gate edit, baselines, ALK evidence, regression, deep links",
+    "PASS • responsive layout, real worker, 18 actions, receipts, replay, tamper rejection, takeover, gate edit, failure review, alternative logs, baselines, ALK evidence, regression, deep links",
   );
 } finally {
   if (browser) await browser.close();

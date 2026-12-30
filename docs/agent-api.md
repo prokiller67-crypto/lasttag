@@ -67,6 +67,14 @@ An exported log has `version` 1, the integer `seed`, `difficulty` and an ordered
 
 For third-party policies, keep the judge under your control and relay observations/actions as data. The reference Python process is not a sandbox. Browser displays, uploaded screenshots and local code controlled by the participant are not attestations. Independent replay verifies the actions for a seed. It cannot establish who generated the actions or whether a participant practiced the same seed before.
 
+## Review a failure
+
+`python3 -m lasttag recover failed.json --seed 42 --difficulty hard` accepts the same action-only format and expected assignment as `grade`. It requires a terminal, unsuccessful run. Output includes the original report, outstanding bags, first rejected action if present, and a separate `alternative`. Exit code 0 means the alternative passed fresh replay, 1 means the planner found none, and 2 indicates invalid input. The original file is read-only.
+
+The search tests successively earlier checkpoints. It preserves the actions before the branch, never removes a supervisor instruction, and runs a new planner from the public observation at each candidate. It verifies the resulting log from the start. The zero-based `at` is the number of events kept, including any overrides. The one-based `step` counts policy actions only. `minute` for the alternative is the time **before** execution. A rejection is timestamped **after** its action consumed time.
+
+Use `alternative.log` with the regular grader. A verified continuation is evidence of what this planner can do on the same shift. It supplies no extra reward to the original agent and makes no claim of global optimality. Practice logs and their alternatives still require `--allow-edits`.
+
 ## Known limits
 
 One tug serves up to five bags. A gate update is applied during a drive, and the next decision is made on arrival. Single- and double-stop trip search is practical at this scale. Hard shifts include a scheduled board refresh. The simple generator makes useful stress cases reproducible, but cannot represent all ground operations. Manual changes may remove every feasible route. Missed bags remain visible without invented recovery claims.
