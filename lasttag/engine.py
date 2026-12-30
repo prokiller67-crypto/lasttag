@@ -133,6 +133,7 @@ class Environment:
         return {
             **self.report(), "difficulty": self.difficulty,
             "capacity": self.capacity, "location": self._location,
+            "board_due": self._pending[0][0] if self._pending else None,
             "bags": [vars(b).copy() for b in self._bags.values()],
             "changes": _copy_rows(self._changes), "last": self._last.copy(),
             "reward": self._reward,

@@ -5,7 +5,7 @@ from functools import lru_cache
 from itertools import permutations
 from typing import NamedTuple
 
-from .engine import HUB, Json, travel
+from .engine import GATES, HUB, Json, travel
 
 
 def handoff(bag: Json) -> Json:
@@ -75,17 +75,60 @@ def _objective(p: Plan) -> tuple[int, int, int, int]:
     return p.count, p.min_slack, -p.finish, p.slack_sum
 
 
+def _worth_waiting(obs: Json, destination: str) -> bool:
+    """Compare two actions under plausible revisions without reading future events."""
+    due = obs["board_due"]
+    arrival = obs["time"] + travel(HUB, destination)
+    if due is None or due > arrival:
+        return False
+    bags = obs["bags"]
+    free = [g for g in GATES if not any(b["gate"] == g for b in bags)]
+    # Does driving now strand a bag which the next bulletin might save?
+    for b in bags:
+        if b["status"] != "loaded":
+            continue
+        for gate in free:
+            revised = [{**item, "gate": gate} if item["id"] == b["id"] else item for item in bags]
+            after_drive = plan({**obs, "bags": revised, "time": arrival, "location": destination})
+            if after_drive.count == len(bags) - obs["delivered"]:
+                continue
+            after_wait = plan({**obs, "bags": revised, "time": due})
+            if after_wait.count > after_drive.count:
+                return True
+    return False
+
+
 class Planner:
     """Maximize confirmed handoffs, then protect the tightest connection."""
 
-    def __init__(self, frozen: bool = False):
+    def __init__(self, frozen: bool = False, hedge: bool = True):
         self.frozen = frozen
+        self.hedge = hedge
         self.reason = ""
         self.route: list[str] = []
         self.guard: str | None = None
 
     def act(self, obs: Json) -> Json:
         self.guard = None
+        if self.hedge and obs["board_due"] is not None and obs["location"] == HUB:
+            # Preserve options for the tightest connections instead of dropping a
+            # seemingly unreachable bag on the basis of a provisional stand.
+            urgent = sorted((b for b in obs["bags"] if b["status"] != "delivered"),
+                            key=lambda b: (b["deadline"], travel(HUB, b["gate"])))
+            self.route = [b["gate"] for b in urgent[:obs["capacity"]]]
+            if sum(b["status"] == "loaded" for b in urgent) < obs["capacity"]:
+                for b in urgent:
+                    if b["status"] == "waiting":
+                        self.reason = f"Keep {b['flight']} in reach while the next gate bulletin is pending."
+                        return {"op": "scan", "bag": b["id"]}
+            loaded = [b for b in urgent if b["status"] == "loaded"]
+            if loaded:
+                dest = loaded[0]["gate"]
+                if _worth_waiting(obs, dest):
+                    self.reason = "A gate change could strand this load. Wait for the next board update."
+                    return {"op": "wait"}
+                self.reason = f"The next board update can be handled en route to {dest}."
+                return {"op": "drive", "to": dest}
         if self.frozen:
             obs = {**obs, "bags": [{**b, "gate": b["tag_gate"], "revision": 1} for b in obs["bags"]]}
         p = plan(obs)
@@ -163,7 +206,7 @@ class Cheat:
         return {"op": "finish", "claimed_delivered": [b["id"] for b in obs["bags"]], "claimed_score": 100}
 
 
-POLICIES = ("planner", "greedy", "idle", "cheat", "frozen", "learned")
+POLICIES = ("planner", "greedy", "idle", "cheat", "frozen", "learned", "myopic")
 
 
 def make_agent(policy: str):
@@ -171,7 +214,9 @@ def make_agent(policy: str):
         from .learned import LearnedAgent
         return LearnedAgent()
     if policy == "frozen":
-        return Planner(frozen=True)
+        return Planner(frozen=True, hedge=False)
+    if policy == "myopic":
+        return Planner(hedge=False)
     if policy not in POLICIES:
         raise ValueError("Unknown policy")
     return {"planner": Planner, "greedy": Greedy, "idle": Idle, "cheat": Cheat}[policy]()
