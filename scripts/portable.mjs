@@ -9,7 +9,7 @@ const rewrite = (text, key, value) => {
   return text.replaceAll(key, () => value);
 };
 
-async function unpack([name, data]) {
+async function unpack([name, data], inWorker) {
   const type = {
     wasm: "application/wasm",
     mjs: "text/javascript",
@@ -19,13 +19,22 @@ async function unpack([name, data]) {
     zip: "application/zip",
   }[name.split(".").at(-1)];
   const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
-  const stream = new Blob([bytes])
-    .stream()
-    .pipeThrough(new DecompressionStream("gzip"));
-  const blob = await new Response(stream, {
+  // Reading a Blob stream inside a data: worker can require a blob:null
+  // request in WebKit. Start decompression directly from a memory buffer.
+  const stream = new Response(bytes).body.pipeThrough(
+    new DecompressionStream("gzip"),
+  );
+  const file = new Response(stream, {
     headers: { "Content-Type": type },
-  }).blob();
-  local[name] = URL.createObjectURL(blob);
+  });
+  if (inWorker) {
+    local[name] = name.endsWith(".mjs")
+      ? "data:text/javascript;charset=utf-8," +
+        encodeURIComponent(await file.text())
+      : { bytes: await file.arrayBuffer(), type };
+  } else {
+    local[name] = URL.createObjectURL(await file.blob());
+  }
 }
 
 async function start() {
@@ -36,24 +45,24 @@ async function start() {
       delete files[key];
     }
   }
-  await Promise.all(Object.entries(files).map(unpack));
+  await Promise.all(Object.entries(files).map((file) => unpack(file, false)));
   document.getElementById("credits").href = local["credits.html"];
-  // Some browsers assign file: documents and their workers different opaque
-  // origins. The worker owns its own URLs, including the two ESM imports.
+  // File pages and their data: workers can have different opaque origins.
+  // Keep binary files in the worker's memory and import only the two modules.
   const prefix = `
     const local = {};
     const files = await new Promise(resolve => {
       self.onmessage = ({data}) => resolve(data);
     });
     ${unpack.toString()}
-    await Promise.all(Object.entries(files).map(unpack));
+    await Promise.all(Object.entries(files).map((file) => unpack(file, true)));
     const {default: createPyodideModule} = await import(local["vendor/pyodide.asm.mjs"]);
     const {loadPyodide} = await import(local["vendor/pyodide.mjs"]);
-    const loadBlob = self.fetch.bind(self);
-    self.fetch = (resource, init) => {
+    self.fetch = async (resource) => {
       const name = new URL(resource, "file:///").pathname.slice(1);
       if (!Object.hasOwn(local, name)) throw Error("No bundled file " + name);
-      return loadBlob(local[name], init);
+      const { bytes, type } = local[name];
+      return new Response(bytes, {headers: {"Content-Type": type}});
     };
   `;
   let worker = await content("worker.js");
@@ -67,8 +76,7 @@ async function start() {
     'new URL("./vendor/", import.meta.url).href',
     '"file:///vendor/", createPyodideModule',
   );
-  // A small module URL works on file: origins in Chromium. Send the runtime
-  // as a message so it never becomes part of a URL or the address bar.
+  // Post the runtime as a message to keep the worker bootstrap URL small.
   const source = `try {${prefix}${worker}} catch(e) { postMessage({failure:String(e)}); }`;
   local["worker.js"] =
     "data:text/javascript;charset=utf-8," + encodeURIComponent(source);

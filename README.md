@@ -2,7 +2,7 @@
 
 [Run the simulator](https://prokiller67-crypto.github.io/lasttag/) · [Watch the 2:08 demo](https://drive.google.com/file/d/15zv4Dm6qVX51fdroAf4-QOg4oxidMlDV/view) · [View seven slides](https://docs.google.com/presentation/d/1bF8YSzeqk3JESLkQrr57-DvuA2uuHF2ATlnaJi1V8Rc/edit) · [Inspect Future AGI evidence](https://prokiller67-crypto.github.io/lasttag/#evidence)
 
-[Download the single-file simulator](https://github.com/prokiller67-crypto/lasttag/releases/download/v1.2.0/LastTag.html) and open it in desktop Chrome to run the full demo offline.
+[Download the single-file simulator](https://github.com/prokiller67-crypto/lasttag/releases/download/v1.2.1/LastTag.html) and open it in a modern desktop browser to run the full demo offline.
 
 **The bag says A2. The flight just moved to B3. Can an agent save the connection?**
 
@@ -111,8 +111,8 @@ The [Pages workflow](.github/workflows/pages.yml) tests pull requests. To publis
 
 ## Present offline
 
-- **Just the browser.** [LastTag.html](https://github.com/prokiller67-crypto/lasttag/releases/download/v1.2.0/LastTag.html) includes Python, the policies, map, fonts and evidence. Save the file and open it in current desktop Chrome. No installation, server or network connection is required. Sharing a scenario copies a link to the hosted simulator.
-- **Browser and command line.** [LastTag-offline.zip](https://github.com/prokiller67-crypto/lasttag/releases/download/v1.2.0/LastTag-offline.zip) includes the prebuilt site, judge and three-control test. Extract the archive and follow `START-HERE.txt`. This option requires Python 3.12+.
+- **Just the browser.** [LastTag.html](https://github.com/prokiller67-crypto/lasttag/releases/download/v1.2.1/LastTag.html) includes Python, the policies, map, fonts and evidence. Save the file and open it in a desktop browser with WebAssembly enabled. No installation, server or network connection is required. Sharing a scenario copies a link to the hosted simulator.
+- **Browser and command line.** [LastTag-offline.zip](https://github.com/prokiller67-crypto/lasttag/releases/download/v1.2.1/LastTag-offline.zip) includes the prebuilt site, judge and three-control test. Extract the archive and follow `START-HERE.txt`. This option requires Python 3.12+.
 
 To recreate both downloads after installing the web dependencies and Chromium, run
 
@@ -122,7 +122,7 @@ LASTTAG_URL="file://$PWD/.runs/LastTag.html" npm run test:web
 python3 -m scripts.package_demo .runs/LastTag-offline.zip
 ```
 
-For local HTML, the test turns networking off and fails on any HTTP request.
+For local HTML, the test turns networking off and fails on any HTTP request. Both formats were checked in Chromium, WebKit and Firefox. To repeat the other browser checks, run `npx playwright install webkit firefox`. Set `LASTTAG_BROWSER=webkit` or `LASTTAG_BROWSER=firefox` before either web test command. Chromium is the default.
 
 ## Future AGI integration
 

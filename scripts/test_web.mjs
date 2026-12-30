@@ -2,7 +2,12 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { mkdir, readFile } from "node:fs/promises";
-import { chromium } from "playwright";
+import { chromium, firefox, webkit } from "playwright";
+
+const engines = { chromium, firefox, webkit };
+const engine = process.env.LASTTAG_BROWSER || "chromium";
+if (!Object.hasOwn(engines, engine))
+  throw Error("LASTTAG_BROWSER must be chromium, firefox or webkit");
 
 const server = process.env.LASTTAG_URL
   ? null
@@ -30,9 +35,13 @@ async function localUrl() {
 let browser;
 try {
   const base = process.env.LASTTAG_URL || (await localUrl());
-  browser = await chromium.launch({
-    executablePath: process.env.CHROMIUM_PATH || undefined,
+  browser = await engines[engine].launch({
+    executablePath:
+      engine === "chromium"
+        ? process.env.CHROMIUM_PATH || undefined
+        : undefined,
   });
+  console.log("LastTag browser check", engine, browser.version());
   const page = await browser.newPage({
     viewport: { width: 1440, height: 960 },
     deviceScaleFactor: 1,

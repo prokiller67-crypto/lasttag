@@ -1,6 +1,6 @@
 {
   "name": "lasttag-dispatch",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Static browser build of the LastTag baggage transfer environment",
   "type": "module",
   "private": true,
