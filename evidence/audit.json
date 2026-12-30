@@ -1,0 +1,14 @@
+{
+  "sampling_seed": 8290774411,
+  "shifts_per_level": 10000,
+  "results": {
+    "easy_passed": 10000,
+    "verified_receipts": 110000,
+    "medium_passed": 10000,
+    "hard_passed": 10000,
+    "forged_reports_denied": 10000,
+    "duplicate_handoffs_denied": 10000,
+    "duplicate_failed_grade": 9181,
+    "duplicate_rejected_after_timeout": 819
+  }
+}

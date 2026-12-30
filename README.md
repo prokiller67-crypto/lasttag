@@ -56,6 +56,8 @@ Try your own seed between 0 and 2,147,483,647. A run fixes a manifest and a priv
 
 The environment owns time, gate revisions, capacity, custody and grade. A handoff must reference a scanned bag, the tug's actual position, the latest assignment and an open cutoff. A forged score ends the episode at zero. A stale attempt earns a violation even if the agent subsequently delivers the bag. The judge can replay a list of actions against an independently chosen seed using a fresh process. Supervisor edits are excluded from normal grading.
 
+We ran a separate [custody audit](scripts/audit.py) on 10,000 new seeds per level. It recomputed travel time, cargo and handoffs from public observations using a second map calculation. All 110,000 planner receipts matched. After the first valid delivery in each hard shift we tried two changes to its log. **No false report or duplicate handoff passed in 20,000 attempts.** See the [counts and sampling seed](evidence/audit.json) or run `python3 -m scripts.audit --count 10000`. The audit checks these failure modes inside the simulator. Its trust boundary is the judge's own Python process.
+
 ## Results on 3,000 new shifts
 
 Each entry counts passes in 1,000 shifts per difficulty, seeds 31000 through 31999. All policies receive the same shifts. These are simulator results, not airport performance estimates.

@@ -5,10 +5,19 @@ from statistics import mean
 from lasttag.agents import make_agent
 from lasttag.engine import BAG_COUNTS, MAX_SEED
 from lasttag.runtime import benchmark, replay, run_episode
+from scripts.audit import audit, challenge, inspect
 from scripts.referee import CONTROLS, evaluate
 
 
 class RefereeTests(unittest.TestCase):
+    def test_custody_ledger_and_mutated_logs(self):
+        stats = audit(4, 19681619)["results"]
+        self.assertEqual(stats["verified_receipts"], 4 * (2 + 4 + 5))
+        self.assertEqual(stats["forged_reports_denied"], 4)
+        self.assertEqual(stats["duplicate_handoffs_denied"], 4)
+        log, receipts = inspect("hard", 963584211)
+        self.assertEqual(challenge(log, receipts), "rejected_after_timeout")
+
     def test_three_control_policies_over_stdio(self):
         for level in BAG_COUNTS:
             for name in CONTROLS:
