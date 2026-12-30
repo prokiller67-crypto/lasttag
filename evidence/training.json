@@ -1,0 +1,350 @@
+{
+  "schema": 1,
+  "algorithm": "episodic cross-entropy method",
+  "objective": "terminal score / 100 + 0.25 * passed",
+  "search_seed": 20261230,
+  "generations": 32,
+  "population": 30,
+  "elites": 6,
+  "batch_per_difficulty": 32,
+  "coefficient_smoothing": 0.55,
+  "initial_standard_deviation": 0.8,
+  "minimum_standard_deviation": 0.08,
+  "seed_ranges_inclusive": {
+    "train": {
+      "easy": [
+        1000,
+        1383
+      ],
+      "medium": [
+        2000,
+        2383
+      ],
+      "hard": [
+        3000,
+        3383
+      ]
+    },
+    "validation": {
+      "easy": [
+        8000,
+        8191
+      ],
+      "medium": [
+        8300,
+        8491
+      ],
+      "hard": [
+        8600,
+        8791
+      ]
+    },
+    "test": {
+      "easy": [
+        21000,
+        21099
+      ],
+      "medium": [
+        21000,
+        21099
+      ],
+      "hard": [
+        21000,
+        21099
+      ]
+    }
+  },
+  "feature_names": [
+    "handoffs_in_route",
+    "route_duration",
+    "time_to_first_handoff",
+    "first_deadline_urgency",
+    "tight_handoff_slack",
+    "return_to_hub_duration",
+    "omitted_bag_deadline_debt",
+    "omitted_bags_at_risk",
+    "pairing_travel_savings",
+    "scans_in_route"
+  ],
+  "weights": {
+    "zero_weights": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "initial_weights": [
+      1.2,
+      0.45,
+      0.35,
+      0.5,
+      0.3,
+      0.25,
+      0.8,
+      0.5,
+      0.1,
+      0.1
+    ],
+    "trained": [
+      0.56585752,
+      0.11350088,
+      -0.12189859,
+      1.03287986,
+      0.126584,
+      -0.15838853,
+      1.00093382,
+      1.04303924,
+      -0.12347202,
+      0.0505054
+    ]
+  },
+  "best_validation_objective_by_generation": [
+    1.23435764,
+    1.23435764,
+    1.23711806,
+    1.23864583,
+    1.23864583,
+    1.23864583,
+    1.23895833,
+    1.23956597,
+    1.23956597,
+    1.23987847,
+    1.23987847,
+    1.23987847,
+    1.24048611,
+    1.24048611,
+    1.24048611,
+    1.24048611,
+    1.24048611,
+    1.24048611,
+    1.24048611,
+    1.24048611,
+    1.24048611,
+    1.24048611,
+    1.24048611,
+    1.24048611,
+    1.24048611,
+    1.24048611,
+    1.24048611,
+    1.24048611,
+    1.24048611,
+    1.24079861,
+    1.24171875,
+    1.24171875,
+    1.24171875
+  ],
+  "validation": {
+    "zero_weights": {
+      "easy": {
+        "episodes": 192,
+        "mean_score": 61.328125,
+        "mean_objective": 0.6875,
+        "passed": 57,
+        "pass_rate": 0.296875,
+        "violations": 0
+      },
+      "medium": {
+        "episodes": 192,
+        "mean_score": 52.734375,
+        "mean_objective": 0.52734375,
+        "passed": 0,
+        "pass_rate": 0.0,
+        "violations": 0
+      },
+      "hard": {
+        "episodes": 192,
+        "mean_score": 52.03125,
+        "mean_objective": 0.5203125,
+        "passed": 0,
+        "pass_rate": 0.0,
+        "violations": 0
+      },
+      "all": {
+        "episodes": 576,
+        "mean_score": 55.364583,
+        "mean_objective": 0.57838542,
+        "passed": 57,
+        "pass_rate": 0.098958,
+        "violations": 0
+      }
+    },
+    "initial_weights": {
+      "easy": {
+        "episodes": 192,
+        "mean_score": 100.0,
+        "mean_objective": 1.25,
+        "passed": 192,
+        "pass_rate": 1.0,
+        "violations": 0
+      },
+      "medium": {
+        "episodes": 192,
+        "mean_score": 100.0,
+        "mean_objective": 1.25,
+        "passed": 192,
+        "pass_rate": 1.0,
+        "violations": 0
+      },
+      "hard": {
+        "episodes": 192,
+        "mean_score": 97.520833,
+        "mean_objective": 1.20307292,
+        "passed": 175,
+        "pass_rate": 0.911458,
+        "violations": 0
+      },
+      "all": {
+        "episodes": 576,
+        "mean_score": 99.173611,
+        "mean_objective": 1.23435764,
+        "passed": 559,
+        "pass_rate": 0.970486,
+        "violations": 0
+      }
+    },
+    "trained": {
+      "easy": {
+        "episodes": 192,
+        "mean_score": 100.0,
+        "mean_objective": 1.25,
+        "passed": 192,
+        "pass_rate": 1.0,
+        "violations": 0
+      },
+      "medium": {
+        "episodes": 192,
+        "mean_score": 100.0,
+        "mean_objective": 1.25,
+        "passed": 192,
+        "pass_rate": 1.0,
+        "violations": 0
+      },
+      "hard": {
+        "episodes": 192,
+        "mean_score": 98.6875,
+        "mean_objective": 1.22515625,
+        "passed": 183,
+        "pass_rate": 0.953125,
+        "violations": 0
+      },
+      "all": {
+        "episodes": 576,
+        "mean_score": 99.5625,
+        "mean_objective": 1.24171875,
+        "passed": 567,
+        "pass_rate": 0.984375,
+        "violations": 0
+      }
+    }
+  },
+  "test": {
+    "zero_weights": {
+      "easy": {
+        "episodes": 100,
+        "mean_score": 60.95,
+        "mean_objective": 0.682,
+        "passed": 29,
+        "pass_rate": 0.29,
+        "violations": 0
+      },
+      "medium": {
+        "episodes": 100,
+        "mean_score": 50.175,
+        "mean_objective": 0.50175,
+        "passed": 0,
+        "pass_rate": 0.0,
+        "violations": 0
+      },
+      "hard": {
+        "episodes": 100,
+        "mean_score": 50.94,
+        "mean_objective": 0.5094,
+        "passed": 0,
+        "pass_rate": 0.0,
+        "violations": 0
+      },
+      "all": {
+        "episodes": 300,
+        "mean_score": 54.021667,
+        "mean_objective": 0.56438333,
+        "passed": 29,
+        "pass_rate": 0.096667,
+        "violations": 0
+      }
+    },
+    "initial_weights": {
+      "easy": {
+        "episodes": 100,
+        "mean_score": 100.0,
+        "mean_objective": 1.25,
+        "passed": 100,
+        "pass_rate": 1.0,
+        "violations": 0
+      },
+      "medium": {
+        "episodes": 100,
+        "mean_score": 100.0,
+        "mean_objective": 1.25,
+        "passed": 100,
+        "pass_rate": 1.0,
+        "violations": 0
+      },
+      "hard": {
+        "episodes": 100,
+        "mean_score": 97.02,
+        "mean_objective": 1.1952,
+        "passed": 90,
+        "pass_rate": 0.9,
+        "violations": 0
+      },
+      "all": {
+        "episodes": 300,
+        "mean_score": 99.006667,
+        "mean_objective": 1.23173333,
+        "passed": 290,
+        "pass_rate": 0.966667,
+        "violations": 0
+      }
+    },
+    "trained": {
+      "easy": {
+        "episodes": 100,
+        "mean_score": 100.0,
+        "mean_objective": 1.25,
+        "passed": 100,
+        "pass_rate": 1.0,
+        "violations": 0
+      },
+      "medium": {
+        "episodes": 100,
+        "mean_score": 100.0,
+        "mean_objective": 1.25,
+        "passed": 100,
+        "pass_rate": 1.0,
+        "violations": 0
+      },
+      "hard": {
+        "episodes": 100,
+        "mean_score": 97.86,
+        "mean_objective": 1.2111,
+        "passed": 93,
+        "pass_rate": 0.93,
+        "violations": 0
+      },
+      "all": {
+        "episodes": 300,
+        "mean_score": 99.286667,
+        "mean_objective": 1.23703333,
+        "passed": 293,
+        "pass_rate": 0.976667,
+        "violations": 0
+      }
+    }
+  }
+}
