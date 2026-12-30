@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f4f6f9" />
+    <meta
+      name="description"
+      content="Route transfer bags before the loading cutoff. Change a gate, compare five agents and audit a real Future AGI trace."
+    />
+    <title>LastTag · Baggage transfer simulator</title>
+    <link rel="icon" href="./mark.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="./vendor/figtree.woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="./vendor/plex.woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="./style.css" />
+    <script src="./app.js" type="module"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to desk</a>
+    <header class="top">
+      <div class="wrap top-inner">
+        <a class="wordmark" href="#simulator" aria-label="LastTag simulator"
+          ><img src="./mark.svg" width="35" height="35" alt="" />LastTag</a
+        >
+        <nav aria-label="Workspace">
+          <a href="#simulator" data-tab="simulator" aria-current="page"
+            ><span data-i="simulator"></span>Simulator</a
+          >
+          <a href="#compare" data-tab="compare"
+            ><span data-i="compare"></span>Compare agents</a
+          >
+          <a href="#evidence" data-tab="evidence"
+            ><span data-i="trace"></span>Future AGI</a
+          >
+        </nav>
+        <div class="resources">
+          <button class="plain" id="guide">
+            <span data-i="help"></span>How it works
+          </button>
+          <a
+            class="source"
+            href="https://github.com/prokiller67-crypto/lasttag"
+            target="_blank"
+            rel="noopener"
+            aria-label="GitHub repository"
+            ><span data-i="github" data-size="21"></span
+            ><span class="wide">GitHub</span></a
+          >
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap" id="main">
+      <div id="failure" role="alert" hidden></div>
+      <div class="intro">
+        <div>
+          <h1 id="page-title">Baggage transfer</h1>
+          <p id="objective">
+            Get all five bags to their current gates before loading closes.
+          </p>
+        </div>
+        <div class="scenario" id="scenario">
+          <label class="picker level"
+            ><span data-i="layers" class="quiet"></span
+            ><select id="level" aria-label="Difficulty">
+              <option value="easy">Easy</option>
+              <option value="medium">Medium</option>
+              <option value="hard" selected>Hard</option></select
+            ><span data-i="down" data-size="15"></span
+          ></label>
+          <form id="seed-form">
+            <label
+              >Seed
+              <input
+                type="text"
+                id="seed"
+                value="42"
+                inputmode="numeric"
+                autocomplete="off"
+                maxlength="10"
+                pattern="[0-9]+"
+                required
+                aria-label="Scenario seed"
+            /></label>
+            <button
+              class="tiny"
+              type="button"
+              id="randomize"
+              title="Try a new seed"
+              aria-label="Try a new seed"
+            >
+              <span data-i="shuffle" data-size="17"></span>
+            </button>
+          </form>
+          <button
+            id="share"
+            class="square optional"
+            title="Copy a link to this scenario"
+            aria-label="Copy a link to this scenario"
+          >
+            <span data-i="link"></span>
+          </button>
+        </div>
+      </div>
+
+      <section id="simulator" class="page">
+        <div class="workbench">
+          <div class="panel apron">
+            <div class="map-rail">
+              <div class="location">
+                <span id="status-dot"></span><b id="status">Loading runtime</b>
+              </div>
+              <div id="clock-label">
+                <span data-i="clock" data-size="17"></span
+                ><b id="clock">14:00</b><span id="time-left"></span>
+              </div>
+              <div class="display-buttons">
+                <button
+                  class="tiny"
+                  id="expand"
+                  title="Expand airfield"
+                  aria-label="Expand airfield"
+                >
+                  <span data-i="expand"></span>
+                </button>
+              </div>
+            </div>
+            <div id="air-wrap">
+              <svg
+                id="airfield"
+                viewBox="0 0 1000 560"
+                role="img"
+                aria-label="Top-down view of the transfer hub and eight gates"
+                xmlns="http://www.w3.org/2000/svg"
+              ></svg>
+              <div id="change-banner" hidden></div>
+            </div>
+            <div class="transport">
+              <div class="runner">
+                <button id="play" disabled class="primary">
+                  <span data-i="play"></span>Run agent
+                </button>
+                <button
+                  id="step"
+                  disabled
+                  class="outline"
+                  title="Take one action"
+                >
+                  <span data-i="step"></span>Step
+                </button>
+                <button
+                  id="restart"
+                  disabled
+                  class="square"
+                  title="Restart the shift"
+                  aria-label="Restart the shift"
+                >
+                  <span data-i="rotate"></span>
+                </button>
+              </div>
+              <div class="agent-config">
+                <label class="picker agent"
+                  ><span data-i="bot"></span>
+                  <select id="policy" aria-label="Policy">
+                    <option value="planner">Planner</option>
+                    <option value="learned">Trained</option>
+                    <option value="greedy">Old tag</option>
+                    <option value="idle">Idle</option>
+                    <option value="cheat">False claim</option>
+                    <option value="myopic">Early planner</option>
+                    <option value="manual">Manual</option></select
+                  ><span data-i="down" data-size="14"></span>
+                </label>
+                <label class="picker pace">
+                  <select id="speed" aria-label="Playback speed">
+                    <option value="0.5">0.5×</option>
+                    <option value="1" selected>1×</option>
+                    <option value="2">2×</option>
+                    <option value="4">4×</option>
+                    <option value="0">Instant</option></select
+                  ><span data-i="down" data-size="14"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <aside class="panel manifest" aria-label="Transfer manifest">
+            <div class="manifest-head">
+              <h2>Bag manifest</h2>
+              <button class="text-button" id="reroute" disabled>
+                <span data-i="swap" data-size="16"></span>Change gate
+              </button>
+            </div>
+            <div class="board-summary">
+              <div>
+                <span>Delivered</span><strong id="delivered">0 / 5</strong>
+              </div>
+              <div><span>On tug</span><strong id="loaded">0 / 2</strong></div>
+              <div><span>Score</span><strong id="score">0</strong></div>
+            </div>
+            <div class="bag-grid bag-head">
+              <span>Bag &amp; flight</span><span>Gate</span><span>Cutoff</span
+              ><span>Status</span>
+            </div>
+            <div id="baglist"></div>
+            <div class="manifest-base">
+              <span id="violations"></span>
+              <button class="text-button" id="receipts">
+                <span data-i="receipt" data-size="17"></span>Receipts
+              </button>
+            </div>
+          </aside>
+          <div class="panel decision" id="decision" aria-live="polite"></div>
+          <p id="practice" hidden>
+            Practice shift · The tower changed a gate at your request. Standard
+            grading excludes this run.
+          </p>
+        </div>
+        <div class="panel history">
+          <div class="history-head">
+            <h2>Action log <span id="steps"></span></h2>
+            <div class="history-actions">
+              <button
+                id="audit"
+                class="plain"
+                title="Recompute a log for this seed"
+              >
+                <span data-i="upload" data-size="16"></span>Verify log
+              </button>
+              <input
+                id="audit-file"
+                type="file"
+                accept=".json,application/json"
+                hidden
+              />
+              <button id="export" class="plain" disabled>
+                <span data-i="download" data-size="16"></span>Export
+              </button>
+            </div>
+          </div>
+          <div id="scrubber" hidden></div>
+          <div id="history-body"></div>
+        </div>
+      </section>
+
+      <section id="compare" class="page" hidden></section>
+      <section id="evidence" class="page" hidden></section>
+    </main>
+    <footer class="wrap">
+      <span>LastTag by WANNALARP</span
+      ><a
+        href="https://spaces.geekroom.co.in/hackathons/future-agi-hacks"
+        target="_blank"
+        rel="noopener"
+        >Future AGI Hacks</a
+      ><a href="./credits.html" target="_blank" rel="noopener"
+        >Sources &amp; licenses</a
+      >
+    </footer>
+    <dialog id="modal">
+      <div class="modal-head">
+        <h2 id="modal-title"></h2>
+        <button class="tiny" id="close" aria-label="Close">
+          <span data-i="cross" data-size="20"></span>
+        </button>
+      </div>
+      <div id="modal-body"></div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+    <noscript
+      >The browser simulator needs JavaScript. Run the Python CLI from the
+      <a href="https://github.com/prokiller67-crypto/lasttag"
+        >public repository</a
+      >
+      instead.</noscript
+    >
+  </body>
+</html>

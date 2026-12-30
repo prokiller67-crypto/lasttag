@@ -1,0 +1,23 @@
+{
+  "name": "lasttag-dispatch",
+  "version": "1.0.0",
+  "description": "Static browser build of the LastTag baggage transfer environment",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "python3 -m scripts.build_web",
+    "serve": "python3 -m http.server 8321 --bind 127.0.0.1 --directory dist",
+    "test": "python3 -m unittest discover -s tests",
+    "test:web": "node scripts/test_web.mjs",
+    "format": "prettier --write web/*.{js,html,css} scripts/*.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/figtree": "6.0.1",
+    "@fontsource/ibm-plex-mono": "6.0.2",
+    "pyodide": "314.0.8"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1",
+    "prettier": "3.10.3"
+  }
+}
